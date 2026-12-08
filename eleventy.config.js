@@ -62,6 +62,9 @@ export default function (eleventyConfig) {
 
 	eleventyConfig.addPassthroughCopy({ "src/static/fonts": "fonts" });
 	eleventyConfig.addPassthroughCopy({ "src/static/images": "images" });
+	// The cover animation and its poster. Not eleventy-img's business: it
+	// transcodes stills, and the poster is sized to the video, not to a layout.
+	eleventyConfig.addPassthroughCopy({ "src/static/video": "video" });
 	eleventyConfig.addPassthroughCopy({ "src/static/favicon": "favicon" });
 	eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
 }

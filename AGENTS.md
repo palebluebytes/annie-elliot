@@ -33,7 +33,10 @@ each `_data/*.js` file is one default export over imports and there is nothing
 to accidentally name. Add code to `src/_lib/` rather than a second export here.
 
 `src/_data/site.js` is a plain object rather than a function, but the same rule
-binds it.
+binds it. It also holds the three Amazon editions and their ISBNs, because
+`src/index.webc` and `src/_lib/structuredData.js` both need them and two modules
+holding the same identifier is how the old, malformed `978-1784650961` survived
+in the JSON-LD.
 
 ## A `_data/*.js` function is called once per build, not once per page
 
@@ -71,32 +74,77 @@ green, the page renders, and a crawler reads `&amp;` where an ampersand belongs.
 `tests/unit/structured-data.test.js` is the guard, including the hostile-summary
 case.
 
-## The book cover is an inline SVG, not an image file
+## The cover is four artefacts and nothing in the build compares them
 
-`src/index.webc` draws the "coming soon" cover as inline `<svg>` markup. It is
-inline on purpose: an SVG loaded through `<img src="…">` is an isolated
-document that does not get the page's `@font-face` faces, so the title would
-quietly render in a system font instead of Playfair.
+The hero on `src/index.webc` is the designer's animation, with the real cover as
+a static fallback. Four files, from **two** sources:
 
-That also means the cover is no longer the LCP _image_, and there is no
-`src/index.11tydata.js` any more — it existed only to pre-run `eleventy-img` on
-the cover and emit a matching `<link rel="preload">`, options duplicated across
-two files. Restoring a raster cover means restoring both, and the two option
-sets have to match exactly or you get a redundant transcode plus a preload the
-browser never uses.
+| file                                   | source                        | what it is                                                                                   |
+| -------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `assets/images/book-cover.jpg`         | the publisher's InDesign wrap | master, fed to `eleventy-img`                                                                |
+| `src/static/images/book-cover.jpg`     | that master, resized          | the share card — the **only** one `og:image`, `twitter:image` and the `Book` schema point at |
+| `src/static/video/cover-animation.mp4` | the designer's clip           | the hero                                                                                     |
+| `src/static/video/cover-poster.jpg`    | that clip's first frame       | its `poster`                                                                                 |
 
-`src/static/images/book-cover.jpg` is the **same placeholder rendered to a
-raster twin**, 1000×1500, and it is what `og:image`, `twitter:image` and the
-`Book` JSON-LD point at (`html.webc`, `src/_lib/structuredData.js`, asserted by
-`tests/seo.spec.js`). No page renders it — it exists only for social cards and
-crawlers, so nothing in the build or the test suite compares it against the
-inline SVG.
+The wrap is `back | spine | front`; the front panel is the right-hand 432pt of a
+922.309×666pt page, 9pt bleed, 40.309pt spine — which is exactly the 1.42cm the
+Amazon listing states, and is how you know the crop is right. Re-crop one of the
+pair and forget the other and the site shows one cover while every share card
+shows another, with a green build either way. That is the same trap the inline
+SVG and its raster twin used to set, with twice as many things to forget.
 
-**Change the SVG and the JPG silently goes stale**: the site shows one cover
-and every share card shows another. Re-render it by loading the `<svg>` markup
-and the `.cover__placeholder` rules into a 1000×1500 page and screenshotting it
-with the pinned chromium — the fonts must come from `src/static/fonts/`, or the
-twin renders in a system face and no longer matches.
+`tests/unit/cover-artwork.test.js` is the guard: both stills are 2:3, the share
+card is 1000×1500, the master is no smaller, and neither derivative is older
+than what it came from.
+
+**There is no `src/index.11tydata.js` and no `<link rel="preload">`, and that is
+deliberate.** They existed to pre-run `eleventy-img` on a raster cover that was
+the LCP image. The LCP element is now a `<video>`, whose poster the browser
+discovers in the markup on the first pass; preloading a resource already in the
+initial HTML buys nothing. Restore them only if the hero goes back to being an
+image, and then the two `eleventy-img` option sets have to match exactly.
+
+## The hero is a `<video>`, and three things about it are load-bearing
+
+**It plays for 4.83 seconds.** WCAG 2.2.2 requires a pause/stop/hide control for
+anything that moves automatically for more than five seconds beside other
+content. The hero has no control by design — it is a cover, not a player — so
+the duration is the whole of its conformance. The designer's clip is ten
+seconds; it is played at 2.1x to get under the threshold. Lengthen it and the
+page quietly stops conforming, and the `html-validate-disable-next no-autoplay`
+exemption in `src/index.webc` stops being true. `.htmlvalidate.json` is **not**
+where that exemption belongs: inline, the justification travels with the
+element.
+
+**It carries no audio track.** `muted` would hide one, but a muted track is
+still bytes on every visit, and one autoplay-policy change away from audible.
+
+**Its white ground is lifted with a curve before `mix-blend-mode: multiply`.**
+The raw clip is a studio render whose backdrop starts at `#FFFFFF` and greys to
+`#E6E6E6` as the camera pulls back. Multiply alone leaves that end state as a
+visible grey rectangle on the cream page — it looks fine in the first second and
+wrong once it settles, which is exactly the kind of thing a still screenshot
+misses. `curves=all=0/0 0.72/0.72 0.86/1 1/1` pushes the backdrop to true white
+while leaving the cover's own lilac (0.77 at its lightest) untouched, so multiply
+lands it on cream and the book keeps its contact shadow.
+
+Re-encode with all three in one command:
+
+```
+ffmpeg -i <source> -an \
+  -vf "setpts=PTS/2.1,curves=all=0/0 0.72/0.72 0.86/1 1/1,scale=424:480:flags=lanczos" \
+  -r 24 -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart \
+  src/static/video/cover-animation.mp4
+```
+
+The duration and audio checks are **not** in the test suite: they need `ffprobe`
+and `flake.nix` does not put ffmpeg in the dev shell. `cover-artwork.test.js`
+says so where the assertions would have gone.
+
+**The still is `loading="lazy"` on purpose.** It is `display: none` until
+`prefers-reduced-motion`, and a hidden element has no box, so it never
+intersects the viewport and is never fetched. `loading="eager"` would make every
+visitor download a cover only reduced-motion visitors are shown.
 
 ## Gallery geometry has one home — `src/_lib/gallery-layout.js`
 
