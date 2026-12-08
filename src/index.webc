@@ -9,19 +9,7 @@ metadata:
 	<h1 class="u-page-title">
 		Mr & Mrs Charles Dickens: <span>Her Story...</span>
 	</h1>
-	<!--
-		No subtitle element here any more. It read "So the world may know he loved
-		me once", and the blurb below now opens with that same sentence as
-		Catherine's own words — which is where it belongs, and printing it twice
-		read as a stutter.
-	-->
-	<blockquote class="cover-quote">
-		<p>
-			Completely brilliant &ndash; a very dark novel deceptively posing as a
-			light-hearted comedy.
-		</p>
-		<cite>Fay Weldon</cite>
-	</blockquote>
+	<h2>So the world may know he loved me once</h2>
 
 	<!--
 		Live again, and pointed at the Silver Crow paperback rather than the
@@ -41,61 +29,31 @@ metadata:
 		<div class="u-grid main-grid">
 			<div class="cover">
 				<!--
-					Two elements, exactly one of which is ever drawn — the <video> normally,
-					the <img> under prefers-reduced-motion. Both carry the same text to the
-					accessibility tree, the video through role="img" + aria-label, so hiding
-					either one never takes the cover's description with it.
+					The cover, cropped from the publisher's InDesign wrap. This was briefly
+					the designer's cover animation with this image as a reduced-motion
+					fallback; the clip is an AI re-render of this same artwork and does not
+					hold up at the size the page actually draws it.
 
-					A <video> element is markup, not script: the 0-byte JS bundle survives.
-
-					Why not <picture> with a reduced-motion <source>, which would let the
-					browser fetch only the one it needs? Because that needs an animated
-					image format, and this clip costs 2.1 MB as animated WebP against
-					214 KB as H.264 — ten times the bytes to save a fetch. CSS cannot stop
-					a hidden video downloading, so a reduced-motion visitor does pay for a
-					clip they never see. That is the deliberate trade.
-
-					No `loop`: it plays once and rests on the final frame. A cycle
-					repeating forever behind the blurb is restless to read against.
-
-					The clip is the designer's ten seconds played at 2.1x, which is not
-					a stylistic choice. WCAG 2.2.2 requires a pause/stop/hide control for
-					anything that moves automatically for more than five seconds beside
-					other content, and this moves beside the blurb. Under five seconds it
-					needs no control, so the cover can stay a cover rather than growing a
-					media player over it. 4.83s, and the whole move survives.
+					Eager, and the only eager image on the page: it is the LCP element.
 				-->
-				<!-- [html-validate-disable-next no-autoplay -- muted, no audio track at all, 4.83s, plays once, hidden under prefers-reduced-motion; the rule bans the attribute as a proxy for WCAG 2.2.2, which this clears on duration] -->
-				<video
-					class="cover__animation"
-					src="/video/cover-animation.mp4"
-					poster="/video/cover-poster.jpg"
-					width="424"
-					height="480"
-					autoplay
-					muted
-					playsinline
-					role="img"
-					aria-label="Mr &amp; Mrs Charles Dickens: Her Story, a novel by Annie Elliot"
-				></video>
-
 				<img
 					webc:is="eleventy-image"
-					class="cover__still"
+					class="cover__image"
 					src="assets/images/book-cover.jpg"
 					alt="Mr &amp; Mrs Charles Dickens: Her Story, a novel by Annie Elliot"
 					width="400, 640, 800"
 					sizes="(min-width: 60rem) 22rem, min(100vw - 2rem, 26rem)"
-					loading="lazy"
+					loading="eager"
+					fetchpriority="high"
 				/>
 			</div>
 
 			<div class="about-grid__prose">
 				<!--
-					Annie's replacement blurb, sent 8 Dec 2026, verbatim. It is a third the
-					length of the one it replaces, which is why the page no longer carries a
-					separate subtitle: the first paragraph opens on the line that used to be
-					the <h2>.
+					Annie's replacement blurb, sent 8 Dec 2026, verbatim. Its first
+					sentence quotes the same line as the <h2> above, which is Catherine's
+					own and is the book's epigraph — it reads as an echo rather than a
+					repetition, and the words are Annie's to set.
 				-->
 				<p>
 					On her deathbed, Mrs Dickens asked that her letters from Charles be
@@ -140,6 +98,10 @@ metadata:
 						<img src="/images/amazon-logo.svg" alt="Amazon" />
 					</a>
 				</div>
+				<p class="publisher-credit">
+					Published by
+					<a :href="site.publisher.url" @text="site.publisher.name"></a>
+				</p>
 			</div>
 		</div>
 	</div>
@@ -150,7 +112,7 @@ metadata:
 		padding-block: var(--space-l);
 
 		h1 {
-			/* No bottom margin, unlike the shared .u-page-title: the endorsement
+			/* No bottom margin, unlike the shared .u-page-title: the subtitle
 			   follows immediately and brings its own margin-top. */
 			margin-bottom: 0;
 
@@ -159,48 +121,14 @@ metadata:
 			}
 		}
 
-		/*
-			The cover's own top line, and the strongest sentence anyone has written
-			about this book. It sits where the subtitle used to, between the title
-			and the rating.
-
-			Italic and centred rather than the usual pulled-quote treatment on
-			/reviews/: that page sets quotes in frames and this one has a single
-			quote carrying the whole page, so it wants to read as part of the
-			masthead rather than as the first item of a list.
-		*/
-		.cover-quote {
-			margin: var(--space-s) auto var(--space-2xs);
-			max-width: 46rem;
+		h2 {
 			text-align: center;
-
-			p {
-				/* Overrides the justified body copy below; two centred lines. */
-				text-align: center;
-				font-family: var(--font-italic);
-				font-style: italic;
-				font-size: var(--step-1);
-				color: var(--taupe);
-				margin: 0;
-			}
-
-			cite {
-				display: block;
-				margin-top: var(--space-2xs);
-				font-family: var(--font-condensed);
-				font-style: normal;
-				font-size: var(--step--1);
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-
-				/*
-					--taupe, the body colour, not the quieter --battleship-gray this
-					first used: grey gives 3.26:1 on cream and axe fails the page on it.
-					The attribution is already subordinate by size, letter-spacing and
-					case, so it does not need colour to say so as well.
-				*/
-				color: var(--taupe);
-			}
+			color: var(--taupe);
+			margin-top: var(--space-s);
+			margin-bottom: var(--space-xs);
+			font-size: var(--step-2);
+			font-weight: normal;
+			font-family: var(--font-condensed);
 		}
 
 		.amazon-tagline {
@@ -271,59 +199,11 @@ metadata:
 				margin-top: 0;
 			}
 
-			/*
-				One box, two possible occupants. The box is the animation's 53:60, and
-				the still sits inside it with object-fit: contain — so switching between
-				them never changes the column's height and the sticky cover never jumps.
-			*/
-			.cover__animation,
-			.cover__still {
+			.cover__image {
 				display: block;
 				width: 100%;
 				height: auto;
-				aspect-ratio: 424 / 480;
-				object-fit: contain;
-			}
-
-			/*
-				The clip is a studio render on white — #FEFFFF at the start, greying to
-				#E7E7E7 — and a white rectangle on a cream page reads as a hole. Multiply
-				drops that ground to the page colour while keeping the book's own shadow,
-				which a flat background-colour swap would have flattened away. It costs
-				the cover's lilac about 2% luminance, which is below noticing.
-			*/
-			.cover__animation {
-				mix-blend-mode: multiply;
-			}
-
-			/*
-				The still is the real artwork — cropped from the publisher's InDesign
-				wrap — rather than a frame grabbed from the clip, which is an AI
-				re-render of that same cover and softer for it. It carries the drop
-				shadow the clip gets from its own lighting.
-			*/
-			.cover__still {
 				box-shadow: 0 2px 12px var(--shadow-medium);
-				display: none;
-			}
-
-			/*
-				The still is marked loading="lazy" rather than eager, and that pairs
-				with the `display: none` above: a hidden element has no box, so it
-				never intersects the viewport and the browser never fetches it. Eager
-				would have made every visitor download a cover only the
-				reduced-motion ones are shown. When the query below does reveal it,
-				it is already in the viewport and fetches immediately.
-			*/
-
-			@media (prefers-reduced-motion: reduce) {
-				.cover__animation {
-					display: none;
-				}
-
-				.cover__still {
-					display: block;
-				}
 			}
 
 			.button-note {
@@ -385,6 +265,57 @@ metadata:
 			.btn-amazon {
 				background-color: #ffffff;
 				border: 1px solid #ff9900;
+			}
+
+			/*
+				Under the button rather than in the footer, where this first sat.
+				Silver Crow do not sell the book, so this is a credit and not a second
+				retailer — hence the plain underlined link rather than a second
+				button, and the smaller, quieter type.
+
+				Set to read as the footer's "Built by Pale Blue Bytes" does, which is
+				the same shape of statement: a quiet condensed label, then the name
+				itself in --font-cursive one or two steps larger. That pairing is the
+				footer's, not a new idea — the two credits now differ only in the
+				ground they sit on.
+
+				The link therefore has to undo three things it would otherwise
+				inherit from the label: the uppercasing (the footer's name is mixed
+				case, and Tangerine's capitals are not drawn for it), the letter
+				spacing (which was tracking out a condensed face, and loosens a
+				cursive into separate letters), and the size. Inheriting any of them
+				is how this ends up looking like neither treatment.
+
+				--black rather than the label's --taupe, because Tangerine is a
+				hairline face at any size: taupe-on-cream clears the 3:1 that WCAG
+				1.4.3 asks of large text only on the arithmetic, and the stroke width
+				it is measured on is not there. The footer makes the same choice,
+				taking its name to --antiflash-white while "Built by" stays dimmer.
+			*/
+			.publisher-credit {
+				text-align: center;
+				margin-top: var(--space-xs);
+				margin-bottom: 0;
+				font-family: var(--font-condensed);
+				font-size: var(--step--1);
+				letter-spacing: 0.05em;
+				text-transform: uppercase;
+				color: var(--taupe);
+
+				a {
+					color: var(--black);
+					font-family: var(--font-cursive);
+					font-size: var(--step-2);
+					letter-spacing: normal;
+					text-transform: none;
+					text-decoration: underline;
+					text-decoration-color: var(--taupe);
+					text-underline-offset: 2px;
+				}
+
+				a:hover {
+					text-decoration-color: var(--black);
+				}
 			}
 		}
 	}

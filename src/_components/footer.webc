@@ -23,17 +23,10 @@
 		here: the handles themselves are too long for this strip, and the
 		component keeps an accessible name on each link for that reason.
 
-		Silver Crow is the publisher, not a retailer — the book cannot be bought
-		from them — so the credit sits here rather than in the buy row on /.
+		The publisher credit is NOT here: it sits under the buy button on the home
+		page, beside the retailer it is a counterpart to.
 	-->
 	<social-links class="footer-social"></social-links>
-
-	<p class="footer-credits">
-		Published by
-		<!-- `$data.site`, not a bare `site`: a component's expressions do not get
-		     the globals spread into scope the way a page template's do. -->
-		<a :href="$data.site.publisher.url" @text="$data.site.publisher.name"></a>
-	</p>
 
 	<p class="footer-credits">
 		©<span webc:nokeep @text="(new Date()).getFullYear()"></span> Built by

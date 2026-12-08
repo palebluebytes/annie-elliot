@@ -5,22 +5,19 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import site from "../../src/_data/site.js";
 
 /**
- * The cover is four artefacts now, where it used to be two, and nothing in the
- * build compares any of them:
+ * The cover is two artefacts, both crops of the publisher's InDesign wrap, and
+ * nothing in the build compares them:
  *
  *   assets/images/book-cover.jpg   the master, fed to eleventy-img for the
- *                                  reduced-motion still on /
+ *                                  hero on /
  *   src/static/images/book-cover.jpg   the share card, passthrough-copied, and
  *                                  the only one `og:image` and the Book schema
  *                                  point at
- *   src/static/video/cover-animation.mp4   the hero
- *   src/static/video/cover-poster.jpg      its poster frame
  *
- * The first two are crops of the publisher's InDesign wrap; the last two come
- * from the designer's clip. AGENTS.md used to warn that changing the inline SVG
- * cover left its raster twin stale in silence — the same trap, with twice as
- * many things to forget. Re-crop one and the site shows one cover while every
- * share card shows another, with a green build either way.
+ * AGENTS.md used to warn that changing the inline SVG cover left its raster
+ * twin stale in silence. This is the same trap with real artwork: re-crop one
+ * and the site shows one cover while every share card shows another, with a
+ * green build either way.
  *
  * These assertions are geometry and freshness, not pixels: a visual diff of
  * artwork belongs in the Playwright baselines, and a byte comparison would fail
@@ -29,8 +26,6 @@ import site from "../../src/_data/site.js";
 
 const MASTER = "assets/images/book-cover.jpg";
 const SHARE_CARD = "src/static/images/book-cover.jpg";
-const ANIMATION = "src/static/video/cover-animation.mp4";
-const POSTER = "src/static/video/cover-poster.jpg";
 
 /** JPEG SOF marker walk: width and height without pulling in an image library. */
 function jpegSize(path) {
@@ -58,7 +53,7 @@ function jpegSize(path) {
 }
 
 test("every cover artefact is present", () => {
-	for (const path of [MASTER, SHARE_CARD, ANIMATION, POSTER]) {
+	for (const path of [MASTER, SHARE_CARD]) {
 		assert.ok(existsSync(path), `${path} is missing`);
 	}
 });
@@ -89,29 +84,6 @@ test("the share card is no older than the master it is cropped from", () => {
 		"assets/images/book-cover.jpg is newer than the share card derived from it — re-render src/static/images/book-cover.jpg",
 	);
 });
-
-test("the poster is no older than the animation", () => {
-	assert.ok(
-		statSync(POSTER).mtimeMs >= statSync(ANIMATION).mtimeMs - 1000,
-		"the animation is newer than its poster — re-grab src/static/video/cover-poster.jpg",
-	);
-});
-
-/*
- * Not asserted here, and deliberately: the clip's duration (which must stay
- * under the five seconds WCAG 2.2.2 makes the threshold for auto-starting
- * motion, because the hero carries no pause control) and the absence of an
- * audio track. Both need ffprobe, and flake.nix does not put ffmpeg in the dev
- * shell — a test that shells out to a binary the project does not provide fails
- * for whoever runs it next rather than catching anything. Re-encoding the clip
- * is the moment to re-check both by hand:
- *
- *   ffprobe -v error -show_entries format=duration:stream=codec_type \
- *     -of json src/static/video/cover-animation.mp4
- *
- * The exemption comment in src/index.webc states both as facts; they are only
- * true of the file that is committed now.
- */
 
 test("the share card is the path og:image and the Book schema point at", () => {
 	// site.coverImage is the single declaration of that path; this is the one

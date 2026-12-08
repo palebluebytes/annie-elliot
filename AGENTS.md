@@ -73,18 +73,15 @@ It is gone. Serialise the nodes any other way and nothing errors: the build is
 green, the page renders, and a crawler reads `&amp;` where an ampersand belongs.
 `tests/unit/structured-data.test.js` is the guard, including the hostile-summary
 case.
+## The cover is two artefacts and nothing in the build compares them
 
-## The cover is four artefacts and nothing in the build compares them
+The hero on `src/index.webc` is the real cover, fed through `eleventy-img`. Two
+files, from one source:
 
-The hero on `src/index.webc` is the designer's animation, with the real cover as
-a static fallback. Four files, from **two** sources:
-
-| file                                   | source                        | what it is                                                                                   |
-| -------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `assets/images/book-cover.jpg`         | the publisher's InDesign wrap | master, fed to `eleventy-img`                                                                |
-| `src/static/images/book-cover.jpg`     | that master, resized          | the share card — the **only** one `og:image`, `twitter:image` and the `Book` schema point at |
-| `src/static/video/cover-animation.mp4` | the designer's clip           | the hero                                                                                     |
-| `src/static/video/cover-poster.jpg`    | that clip's first frame       | its `poster`                                                                                 |
+| file                               | source                        | what it is                                                                                   |
+| ---------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `assets/images/book-cover.jpg`     | the publisher's InDesign wrap | master, fed to `eleventy-img`                                                                |
+| `src/static/images/book-cover.jpg` | that master, resized          | the share card — the **only** one `og:image`, `twitter:image` and the `Book` schema point at |
 
 The wrap is `back | spine | front`; the front panel is the right-hand 432pt of a
 922.309×666pt page, 9pt bleed, 40.309pt spine — which is exactly the 1.42cm the
@@ -94,58 +91,30 @@ shows another, with a green build either way. That is the same trap the inline
 SVG and its raster twin used to set, with twice as many things to forget.
 
 `tests/unit/cover-artwork.test.js` is the guard: both stills are 2:3, the share
-card is 1000×1500, the master is no smaller, and neither derivative is older
-than what it came from.
+card is 1000×1500, the master is no smaller, and the derivative is no older than
+what it came from.
 
-**There is no `src/index.11tydata.js` and no `<link rel="preload">`, and that is
-deliberate.** They existed to pre-run `eleventy-img` on a raster cover that was
-the LCP image. The LCP element is now a `<video>`, whose poster the browser
-discovers in the markup on the first pass; preloading a resource already in the
-initial HTML buys nothing. Restore them only if the hero goes back to being an
-image, and then the two `eleventy-img` option sets have to match exactly.
+**There was briefly a third and fourth artefact: a designer's animation played as
+a `<video>` hero, with the still as a `prefers-reduced-motion` fallback.** It is
+gone — at this size the clip's quality did not hold up. Nothing of it remains:
+no files under `src/static/video/`, no passthrough for that directory in
+`eleventy.config.js`, no `mix-blend-mode` or `prefers-reduced-motion` rule in
+`src/index.webc`, and no `no-autoplay` exemption. If it ever comes back, the
+things that were load-bearing about it and are not obvious: it has to run under
+five seconds for WCAG 2.2.2, because a cover has no pause control by design; it
+must carry no audio track at all, since `muted` only hides one; and its white
+studio ground greys to `#E6E6E6` as the camera pulls back, so it needs a curve
+before `mix-blend-mode: multiply` or it settles into a visible grey rectangle on
+the cream page — which looks fine for the first second and wrong thereafter,
+exactly the thing a still screenshot misses.
 
-## The hero is a `<video>`, and three things about it are load-bearing
-
-**It plays for 4.83 seconds.** WCAG 2.2.2 requires a pause/stop/hide control for
-anything that moves automatically for more than five seconds beside other
-content. The hero has no control by design — it is a cover, not a player — so
-the duration is the whole of its conformance. The designer's clip is ten
-seconds; it is played at 2.1x to get under the threshold. Lengthen it and the
-page quietly stops conforming, and the `html-validate-disable-next no-autoplay`
-exemption in `src/index.webc` stops being true. `.htmlvalidate.json` is **not**
-where that exemption belongs: inline, the justification travels with the
-element.
-
-**It carries no audio track.** `muted` would hide one, but a muted track is
-still bytes on every visit, and one autoplay-policy change away from audible.
-
-**Its white ground is lifted with a curve before `mix-blend-mode: multiply`.**
-The raw clip is a studio render whose backdrop starts at `#FFFFFF` and greys to
-`#E6E6E6` as the camera pulls back. Multiply alone leaves that end state as a
-visible grey rectangle on the cream page — it looks fine in the first second and
-wrong once it settles, which is exactly the kind of thing a still screenshot
-misses. `curves=all=0/0 0.72/0.72 0.86/1 1/1` pushes the backdrop to true white
-while leaving the cover's own lilac (0.77 at its lightest) untouched, so multiply
-lands it on cream and the book keeps its contact shadow.
-
-Re-encode with all three in one command:
-
-```
-ffmpeg -i <source> -an \
-  -vf "setpts=PTS/2.1,curves=all=0/0 0.72/0.72 0.86/1 1/1,scale=424:480:flags=lanczos" \
-  -r 24 -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart \
-  src/static/video/cover-animation.mp4
-```
-
-The duration and audio checks are **not** in the test suite: they need `ffprobe`
-and `flake.nix` does not put ffmpeg in the dev shell. `cover-artwork.test.js`
-says so where the assertions would have gone.
-
-**The still is `loading="lazy"` on purpose.** It is `display: none` until
-`prefers-reduced-motion`, and a hidden element has no box, so it never
-intersects the viewport and is never fetched. `loading="eager"` would make every
-visitor download a cover only reduced-motion visitors are shown.
-
+**There is no `src/index.11tydata.js` and no `<link rel="preload">` for the
+cover.** They existed to pre-run `eleventy-img` on it and were removed in
+`6306069`, when the page was stood down for want of a live listing; the page is
+back and they were not. The cover is the LCP element again, so a preload would
+genuinely buy something here — this is an open improvement, not a decision. If
+you add it, the two `eleventy-img` option sets have to match exactly, or the
+preload fetches a URL the markup never asks for and the page pays for both.
 ## Gallery geometry has one home — `src/_lib/gallery-layout.js`
 
 `PACK_WIDTH = 1160`, `ROW_GAP = 8`, `TARGET_ROW_HEIGHT = 352`,
