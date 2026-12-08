@@ -125,6 +125,47 @@ metadata:
 				   span would only duplicate it to a screen reader. */
 				display: none;
 			}
+
+			/*
+				These read as labels rather than links without this: they sit in a
+				list under justified prose, in the body colour, with no underline.
+				The mark and the handle are one link, so both respond — the underline
+				says "link" and the colour shift confirms the whole row is the target,
+				not just the words.
+
+				The mark goes to its network's own colour, which is the one thing on
+				the page a visitor already recognises as clickable. `fill` is set
+				explicitly here rather than left to the glyph's `currentColor`,
+				because the handle beside it must NOT follow: #1877F2 is 3.7:1 on
+				this cream and #E4405F is 4.4:1, which clear the 3:1 that WCAG 1.4.11
+				asks of a graphic but put Facebook's blue under the 4.5:1 that 1.4.3
+				asks of text. So the glyph takes the brand colour and the words take
+				--black, and the two properties are deliberately not the same one.
+
+				This is also why the brand colours are only used here and not in the
+				footer, which the same component renders: on --dark-plum the same
+				two values measure 3.3:1 and 2.8:1, and Instagram's would fail 1.4.11
+				outright. The footer keeps its own hover.
+			*/
+			a {
+				transition: color 0.2s;
+			}
+
+			svg {
+				transition: fill 0.2s;
+			}
+
+			a:hover,
+			a:focus-visible {
+				color: var(--black);
+				text-decoration: underline;
+				text-decoration-thickness: 1px;
+				text-underline-offset: 3px;
+
+				svg {
+					fill: var(--social-brand);
+				}
+			}
 		}
 
 		picture {
