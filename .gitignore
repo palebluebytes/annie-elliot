@@ -37,5 +37,7 @@ result-*
 test-results/
 playwright-report/
 blob-report/
+
+# The worktree workflow symlinks this rather than installing per worktree, and
+# a symlink is not matched by the `node_modules/` pattern above.
 node_modules
-.claude/

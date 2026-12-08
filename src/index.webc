@@ -192,7 +192,14 @@ metadata:
 				font-size: var(--step--1);
 				letter-spacing: 0.08em;
 				text-transform: uppercase;
-				color: var(--battleship-gray);
+
+				/*
+					--taupe, the body colour, not the quieter --battleship-gray this
+					first used: grey gives 3.26:1 on cream and axe fails the page on it.
+					The attribution is already subordinate by size, letter-spacing and
+					case, so it does not need colour to say so as well.
+				*/
+				color: var(--taupe);
 			}
 		}
 

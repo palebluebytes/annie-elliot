@@ -74,8 +74,40 @@ test.describe("SEO Checks", () => {
 		expect(bookSchema).toBeDefined();
 		expect(bookSchema.name).toBe("Mr & Mrs Charles Dickens: Her Story");
 		expect(bookSchema.author.name).toBe("Annie Elliot");
-		expect(bookSchema.workExample.isbn).toBe("978-1784650961");
 		expect(bookSchema.image).toContain("/images/book-cover.jpg");
+		expect(bookSchema.publisher.name).toBe("Silver Crow");
+
+		// One workExample per format Annie sells. This used to be a single node
+		// carrying "978-1784650961" — the superseded Envelope Books edition, and
+		// not a valid ISBN either: its check digit should have been 4.
+		const formats = bookSchema.workExample.map((w) => w.bookFormat);
+		expect(formats).toEqual([
+			"https://schema.org/Hardcover",
+			"https://schema.org/Paperback",
+			"https://schema.org/EBook",
+		]);
+
+		// Every ISBN present must be well-formed, which is the check the old
+		// value would have failed. The ebook declares none, by design: it is sold
+		// under an ASIN and a fabricated number would be worse than an absent one.
+		const isbns = bookSchema.workExample.map((w) => w.isbn).filter(Boolean);
+		expect(isbns).toHaveLength(2);
+		for (const isbn of isbns) {
+			const digits = isbn.replace(/-/g, "");
+			expect(digits).toMatch(/^97[89]\d{10}$/);
+			const sum = [...digits]
+				.slice(0, 12)
+				.reduce((t, d, i) => t + Number(d) * (i % 2 ? 3 : 1), 0);
+			expect((10 - (sum % 10)) % 10, `${isbn} check digit`).toBe(
+				Number(digits[12]),
+			);
+		}
+
+		// Each edition links to the listing it describes, so the schema and the
+		// home page's buy button cannot drift apart: both read site.editions.
+		for (const work of bookSchema.workExample) {
+			expect(work.url).toMatch(/^https:\/\/www\.amazon\.co\.uk\/dp\/\w+\/$/);
+		}
 	});
 
 	test("should not carry Event schema on the home page", async ({ page }) => {
