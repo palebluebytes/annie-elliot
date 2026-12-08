@@ -62,11 +62,22 @@ export function structuredDataFor(metadata, calendar, site) {
 				name: site.author.name,
 				url: site.url,
 			},
-			workExample: {
-				"@type": "Book",
-				isbn: "978-1784650961",
-				bookFormat: "https://schema.org/Paperback",
+			publisher: {
+				"@type": "Organization",
+				name: site.publisher.name,
+				url: site.publisher.url,
 			},
+			datePublished: site.datePublished,
+			numberOfPages: site.numberOfPages,
+			// One entry per format Annie actually sells, read from `site` so the
+			// identifiers here and the links on the home page cannot drift apart.
+			// `isbn` is omitted rather than faked for the ebook, which has none.
+			workExample: Object.values(site.editions).map((edition) => ({
+				"@type": "Book",
+				...(edition.isbn ? { isbn: edition.isbn } : {}),
+				bookFormat: edition.bookFormat,
+				url: edition.url,
+			})),
 			image: site.url + site.coverImage,
 			description:
 				"The untold story of Catherine Dickens, wife of Charles Dickens, reimagining her life and marriage.",

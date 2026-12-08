@@ -18,6 +18,27 @@ const site = {
 	keywords: ["one", "two"],
 	bookTitle: "A Book & Its Title",
 	coverImage: "/images/cover.jpg",
+	// Two editions, one of them without an ISBN, so the Book node's
+	// `workExample` mapping is exercised on both branches.
+	editions: {
+		hardback: {
+			name: "Test Hardback",
+			bookFormat: "https://schema.org/Hardcover",
+			isbn: "978-0000000001",
+			url: "https://example.test/buy/hardback",
+		},
+		ebook: {
+			name: "Test Ebook",
+			bookFormat: "https://schema.org/EBook",
+			url: "https://example.test/buy/ebook",
+		},
+	},
+	publisher: {
+		name: "Test Publisher",
+		url: "https://publisher.test",
+	},
+	datePublished: "2099-01-02",
+	numberOfPages: 123,
 	author: {
 		name: "Test Author",
 		bio: "Test Author writes test books.",

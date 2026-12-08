@@ -51,6 +51,55 @@ export default {
 	 */
 	coverImage: "/images/book-cover.jpg",
 
+	/**
+	 * The Silver Crow edition, published 24 Nov 2026. Three formats on one
+	 * retailer, which is why this is a map and not a list: the home page names
+	 * two of them directly — the buy button goes to the hardback, the rating line
+	 * to the paperback, because that is the listing the rating belongs to — and a
+	 * positional index would have made those two call sites unreadable.
+	 *
+	 * Here rather than in the templates because `_lib/structuredData.js` needs
+	 * the same URLs and ISBNs for the `Book` node's `workExample` entries. Two
+	 * modules holding the same identifier is the leak this file exists to stop.
+	 *
+	 * The ISBNs are the editions' own. The one that used to be hardcoded in
+	 * `structuredData.js`, 978-1784650961, described the superseded Envelope
+	 * Books edition and was not even a well-formed ISBN — its check digit should
+	 * have been 4.
+	 *
+	 * `ebook` carries no ISBN: it is sold under an Amazon ASIN, and inventing a
+	 * number to fill the field would be worse than omitting it.
+	 */
+	editions: {
+		hardback: {
+			name: "Hardback",
+			bookFormat: "https://schema.org/Hardcover",
+			isbn: "978-1739838843",
+			url: "https://www.amazon.co.uk/dp/173983884X/",
+		},
+		paperback: {
+			name: "Paperback",
+			bookFormat: "https://schema.org/Paperback",
+			isbn: "978-1739838850",
+			url: "https://www.amazon.co.uk/dp/1739838858/",
+		},
+		ebook: {
+			name: "Ebook",
+			bookFormat: "https://schema.org/EBook",
+			url: "https://www.amazon.co.uk/dp/B0H459Y1FS/",
+		},
+	},
+
+	/** The imprint. Not a retailer: the book cannot be bought from them. */
+	publisher: {
+		name: "Silver Crow",
+		url: "https://silvercrowbooks.co.uk/",
+	},
+
+	/** As the Amazon listing states them. */
+	datePublished: "2026-11-24",
+	numberOfPages: 224,
+
 	author: {
 		name: "Annie Elliot",
 		bio: "Annie Elliot is the author of Mr & Mrs Charles Dickens, Her Story. She has an MA in Creative Writing and a BA (Hons) in Literary Studies.",
