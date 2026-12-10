@@ -19,6 +19,7 @@ export const SITE_PAGES = [
 	{ name: "events", url: "/events/" },
 	{ name: "email-success", url: "/email-success/" },
 	{ name: "email-failure", url: "/email-failure/" },
+	{ name: "not-found", url: "/404.html" },
 	{ name: "journal", url: "/journal/" },
 	{
 		name: "journal-post",

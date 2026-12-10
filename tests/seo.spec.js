@@ -302,3 +302,45 @@ test.describe("Journal feed", () => {
 		);
 	});
 });
+
+/**
+ * Cloudflare Pages answers any URL it has no file for with `/404.html` and a 404
+ * status, and with the home page and a 200 when there is no such file — which
+ * is what the site did until 2026-12-10. Eleventy's dev server behaves the same
+ * way, so this checks the real behaviour rather than just the file.
+ */
+test.describe("Not found", () => {
+	test("an unknown URL answers 404 with the not-found page", async ({
+		page,
+	}) => {
+		const response = await page.goto("/no-such-page/deeper/");
+		expect(response.status()).toBe(404);
+		await expect(page.locator("h1")).toHaveText("Page Not Found");
+		// Served at any depth, so a relative URL in it would resolve against
+		// the wrong directory: every stylesheet, image and link must be rooted.
+		const relative = await page.evaluate(() =>
+			[...document.querySelectorAll("[href], [src]")]
+				.map((el) => el.getAttribute("href") ?? el.getAttribute("src"))
+				.filter((url) => !/^(\/|https?:|mailto:|#)/.test(url)),
+		);
+		expect(relative).toEqual([]);
+	});
+
+	test("it is kept out of search, and every other page is not", async ({
+		page,
+		request,
+	}) => {
+		await page.goto("/404.html");
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+			"content",
+			"noindex, follow",
+		);
+		await page.goto("/");
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+			"content",
+			"index, follow",
+		);
+		const sitemap = await (await request.get("/sitemap.xml")).text();
+		expect(sitemap).not.toContain("404");
+	});
+});

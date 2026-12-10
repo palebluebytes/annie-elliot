@@ -231,6 +231,11 @@ Let a page's URL come from its **file path** instead: the Journal index is
 its permalink from the pagination alias, as `src/journal-post.webc` does with
 `post.slug`.
 
+When the URL cannot follow the path — Cloudflare Pages wants `/404.html`, not
+`/404/` — give the permalink as the object Eleventy reads natively,
+`permalink: { build: /404.html }`, as `src/404.webc` does. The `build` key is
+what makes it render.
+
 ## `<header>` and `<footer>` in a page are the site's components
 
 WebC matches components by tag name, and `src/_components/header.webc` and
