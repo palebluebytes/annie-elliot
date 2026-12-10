@@ -42,6 +42,14 @@
 		<meta name="robots" content="index, follow" />
 		<meta name="theme-color" content="#a1866f" />
 		<link rel="canonical" :href="canonical" />
+		<!-- Feed autodiscovery, on every page, only while there is a feed. -->
+		<link
+			webc:if="$data.journal.posts.length"
+			rel="alternate"
+			type="application/atom+xml"
+			title="Journal | Annie Elliot"
+			href="/journal/feed.xml"
+		/>
 
 		<link rel="manifest" href="/favicon/site.webmanifest" />
 		<link

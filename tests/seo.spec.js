@@ -231,11 +231,74 @@ test.describe("Per-page structured data", () => {
 		expect(reading.organizer.name).toBe("Annie Elliot");
 	});
 
+	test("a journal post carries a BlogPosting, the index a Blog", async ({
+		page,
+	}) => {
+		await page.goto("/journal/a-visit-to-the-dickens-museum/");
+		const posting = (await readJsonLd(page)).find(
+			(s) => s["@type"] === "BlogPosting",
+		);
+		expect(posting.headline).toBe("A visit to the Dickens Museum");
+		expect(posting.datePublished).toBe("2019-05-14");
+		expect(posting.author.name).toBe("Annie Elliot");
+		// The share card, an absolute URL the page's og:image also names.
+		const ogImage = await page
+			.locator('meta[property="og:image"]')
+			.getAttribute("content");
+		expect(posting.image).toBe(ogImage);
+
+		await page.goto("/journal/");
+		const blog = (await readJsonLd(page)).find((s) => s["@type"] === "Blog");
+		expect(blog.blogPost.map((p) => p.headline)).toEqual([
+			"A visit to the Dickens Museum",
+			"Notes from the reading tour",
+			"Quotes & <script>alert(1)</script> in a title",
+		]);
+	});
+
 	test("page description reaches the WebSite schema", async ({ page }) => {
 		await page.goto("/events/");
 		const website = (await readJsonLd(page)).find(
 			(s) => s["@type"] === "WebSite",
 		);
 		expect(website.description).toContain("Find upcoming book events");
+	});
+});
+
+test.describe("Journal feed", () => {
+	test("every page advertises the feed, and it is Atom with every post", async ({
+		page,
+		request,
+	}) => {
+		await page.goto("/");
+		const href = await page
+			.locator('link[rel="alternate"][type="application/atom+xml"]')
+			.getAttribute("href");
+		expect(href).toBe("/journal/feed.xml");
+
+		const response = await request.get(href);
+		expect(response.ok()).toBe(true);
+		const xml = await response.text();
+
+		// Parse it as XML in the browser: a feed that is not well formed is
+		// dropped whole by every reader.
+		const parsed = await page.evaluate((text) => {
+			const doc = new DOMParser().parseFromString(text, "application/xml");
+			if (doc.querySelector("parsererror")) return null;
+			return [...doc.querySelectorAll("entry")].map((entry) => ({
+				title: entry.querySelector("title").textContent,
+				content: entry.querySelector("content").textContent,
+			}));
+		}, xml);
+		expect(parsed).not.toBeNull();
+		expect(parsed.map((e) => e.title)).toEqual([
+			"A visit to the Dickens Museum",
+			"Notes from the reading tour",
+			"Quotes & <script>alert(1)</script> in a title",
+		]);
+		// Images are absolute, so they load in a reader that is not this site.
+		expect(parsed[0].content).toMatch(
+			/<img src="https:\/\/annieelliot\.co\.uk\/img\/[^"]+\.jpeg"/,
+		);
 	});
 });
