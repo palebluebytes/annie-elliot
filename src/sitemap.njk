@@ -9,7 +9,7 @@ eleventyExcludeFromCollections: true
   {% if not page.data.eleventyExcludeFromCollections %}
   <url>
     <loc>{{ site.url }}{{ page.url | url }}</loc>
-    <lastmod>{{ page.date | date("YYYY-MM-DD") }}</lastmod>
+    <lastmod>{{ (page.data.post.modified if page.data.post else page.date) | date("YYYY-MM-DD") }}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

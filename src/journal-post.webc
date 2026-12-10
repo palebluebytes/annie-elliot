@@ -1,0 +1,182 @@
+---js
+{
+	pagination: {
+		data: "journal.posts",
+		size: 1,
+		alias: "post",
+		addAllPagesToCollections: true,
+	},
+	eleventyComputed: {
+		permalink: (data) => `/journal/${data.post.slug}/`,
+		metadata: {
+			title: (data) => data.post.pageTitle,
+			description: (data) => data.post.excerpt,
+			pageType: "journal-post",
+		},
+		// ogImage: src/journal-post.11tydata.js (it needs an import).
+	},
+}
+---
+
+<article class="journal-post u-container">
+	<div class="journal-post-header">
+		<h1 class="u-page-title" @text="post.title"></h1>
+		<p class="journal-date">
+			<time :datetime="post.date" @text="post.displayDate"></time>
+		</p>
+	</div>
+
+	<div class="journal-prose">
+		<template webc:nokeep webc:for="block of post.blocks">
+			<template
+				webc:nokeep
+				webc:if="block.type === 'html'"
+				@raw="block.html"
+			></template>
+			<figure webc:if="block.type === 'image'">
+				<img
+					webc:is="eleventy-image"
+					:src="block.src"
+					:alt="block.alt"
+					width="400, 640, 800, 1200"
+					sizes="(min-width: 44rem) 40rem, 92vw"
+				/>
+			</figure>
+		</template>
+	</div>
+
+	<p class="journal-back"><a href="/journal/">All journal entries</a></p>
+</article>
+
+<style>
+	/* One Journal post. The body is the Doc's markdown export, rendered by
+	   src/_lib/journal-page.js with raw HTML off: `@raw` here is safe ONLY
+	   because of that, and the title, which is the Doc's name and may hold any
+	   text, goes through `@text`. Images arrive as blocks of their own so they
+	   can go through eleventy-img; the 40rem column is what their `sizes`
+	   declares, so change both together.
+
+	   .journal-post-header is a <div>, not a <header>: WebC matches components
+	   by tag name, and src/_components/header.webc IS `header`, so a <header>
+	   anywhere in a page renders the whole site header in its place — and drops
+	   what was inside it, here the post's <h1>. The build stays green.
+
+	   The reading column is deliberately narrower than the 77.5rem container:
+	   ~65 characters of Raleway at --step-0. */
+
+	.journal-post {
+		padding-block: var(--space-l);
+	}
+
+	.journal-post-header {
+		text-align: center;
+		margin-bottom: var(--space-l);
+	}
+
+	.journal-post-header .u-page-title {
+		margin-bottom: var(--space-2xs);
+	}
+
+	.journal-date {
+		margin: 0;
+		font-family: var(--font-condensed);
+		font-size: var(--step--1);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--taupe);
+	}
+
+	.journal-prose {
+		max-width: 40rem;
+		margin-inline: auto;
+	}
+
+	.journal-prose p,
+	.journal-prose li {
+		font-family: var(--font-body);
+		font-size: var(--step-0);
+		line-height: 1.7;
+	}
+
+	.journal-prose p {
+		margin: 0 0 var(--space-s);
+	}
+
+	.journal-prose h2,
+	.journal-prose h3,
+	.journal-prose h4 {
+		font-family: var(--font-base);
+		color: var(--taupe);
+		line-height: 1.25;
+		margin: var(--space-l) 0 var(--space-xs);
+	}
+
+	.journal-prose h2 {
+		font-size: var(--step-2);
+	}
+
+	.journal-prose h3 {
+		font-size: var(--step-1);
+	}
+
+	.journal-prose h4 {
+		font-size: var(--step-0);
+	}
+
+	.journal-prose a {
+		color: var(--taupe);
+		text-decoration-color: var(--light-beige);
+		text-underline-offset: 3px;
+	}
+
+	.journal-prose a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.journal-prose ul,
+	.journal-prose ol {
+		margin: 0 0 var(--space-s);
+		padding-left: var(--space-m);
+	}
+
+	.journal-prose blockquote {
+		margin: var(--space-m) 0;
+		padding-left: var(--space-s);
+		border-left: 2px solid var(--light-beige);
+	}
+
+	.journal-prose blockquote p {
+		font-family: var(--font-italic);
+		font-style: italic;
+		font-size: var(--step-1);
+		color: var(--taupe);
+	}
+
+	.journal-prose figure {
+		margin: var(--space-m) 0;
+	}
+
+	/* Landscape photos fill the column; a portrait would stand a full screen
+	   and more at that width, so height is capped and it centres instead. Its
+	   `sizes` still says 40rem, which only over-fetches for a portrait. */
+	.journal-prose figure img {
+		display: block;
+		max-width: 100%;
+		max-height: 75vh;
+		width: auto;
+		height: auto;
+		margin-inline: auto;
+	}
+
+	.journal-back {
+		max-width: 40rem;
+		margin: var(--space-xl) auto 0;
+		padding-top: var(--space-s);
+		border-top: 1px solid var(--light-beige);
+	}
+
+	.journal-back a {
+		color: var(--taupe);
+		text-underline-offset: 3px;
+	}
+</style>

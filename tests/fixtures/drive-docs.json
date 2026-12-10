@@ -1,0 +1,39 @@
+{
+	"_comment": [
+		"Stands in for the Google Drive files.list response for the Journal folder when",
+		"FIXTURE_DATA is set. Shape mirrors the `fields` fetchDocs asks for, so the real",
+		"normaliseDocs runs against it. Each Doc's two exports live beside it in",
+		"journal/<id>.md and journal/<id>.html.",
+		"",
+		"doc-visit is shaped from a REAL Drive export (the 2026-12-10 spike Doc: Title",
+		"style repeated as `#`, reference-style image, two-space hard break before it);",
+		"its image is the 600x800 gallery fixture 01-portrait-one.png, so the fixture stays small. doc-notes has",
+		"no date prefix, so its date comes from createdTime. doc-hostile is HAND-MADE",
+		"to carry markup in the name and the body and must render as inert text.",
+		"",
+		"Dates sit in 2019 like the calendar fixtures; nothing here is time-relative."
+	],
+	"files": [
+		{
+			"id": "doc-visit",
+			"name": "2019-05-14 A visit to the Dickens Museum",
+			"mimeType": "application/vnd.google-apps.document",
+			"createdTime": "2019-05-20T10:00:00.000Z",
+			"modifiedTime": "2019-05-21T10:00:00.000Z"
+		},
+		{
+			"id": "doc-notes",
+			"name": "Notes from the reading tour",
+			"mimeType": "application/vnd.google-apps.document",
+			"createdTime": "2019-03-02T09:30:00.000Z",
+			"modifiedTime": "2019-03-02T11:00:00.000Z"
+		},
+		{
+			"id": "doc-hostile",
+			"name": "2019-01-07 Quotes & <script>alert(1)</script> in a title",
+			"mimeType": "application/vnd.google-apps.document",
+			"createdTime": "2019-01-07T08:00:00.000Z",
+			"modifiedTime": "2019-01-07T08:00:00.000Z"
+		}
+	]
+}

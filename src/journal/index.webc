@@ -1,0 +1,140 @@
+---js
+{
+	metadata: {
+		title: "Journal | Annie Elliot - Mr & Mrs Charles Dickens",
+		description:
+			"News, appearances and notes from Annie Elliot, author of Mr & Mrs Charles Dickens, Her Story.",
+		pageType: "journal",
+	},
+	// Every post on ONE page (Q13), paginated only so that an empty Journal
+	// folder builds no page at all: pagination over nothing emits nothing, and
+	// with it go the sitemap entry and, via the same length, the nav link
+	// (src/_components/nav-links.webc).
+	//
+	// No permalink, on purpose: the URL comes from this file's path. In a WebC
+	// page, a permalink string — and every permalink function tried here that
+	// returned a constant — is rendered by WebC into an object, which Eleventy
+	// reads as "do not render": the page silently never writes, with a green
+	// build (found 2026-12-10).
+	pagination: { data: "journal.posts", size: 1000, alias: "posts" },
+}
+---
+
+<section class="journal u-container">
+	<h1 class="u-page-title">Journal</h1>
+
+	<ol class="journal-list">
+		<li webc:for="post of posts" class="journal-entry">
+			<a
+				class="journal-entry-thumb"
+				webc:if="post.shareImageSrc"
+				:href="'/journal/' + post.slug + '/'"
+				tabindex="-1"
+				aria-hidden="true"
+			>
+				<img
+					webc:is="eleventy-image"
+					:src="post.shareImageSrc"
+					alt=""
+					width="400, 640"
+					sizes="(min-width: 40rem) 12rem, 100vw"
+				/>
+			</a>
+			<div class="journal-entry-text">
+				<p class="journal-date">
+					<time :datetime="post.date" @text="post.displayDate"></time>
+				</p>
+				<h2>
+					<a :href="'/journal/' + post.slug + '/'" @text="post.title"></a>
+				</h2>
+				<p @text="post.excerpt"></p>
+			</div>
+		</li>
+	</ol>
+</section>
+
+<style>
+	/* The Journal index: every post on one page, newest first (.scratch/journal
+	   Q13 — no pagination, no tags at a monthly-at-most cadence). The thumbnail
+	   is the post's first image and is decorative here: the title beside it is
+	   the link, so the image link is hidden from assistive tech and the tab
+	   order rather than announced twice.
+
+	   .journal-date is declared again in src/journal-post.webc rather than
+	   shared: a page's <style> is only bundled on that page, and the two
+	   pages are the only users. */
+
+	.journal {
+		padding-block: var(--space-l);
+	}
+
+	.journal-list {
+		list-style: none;
+		padding: 0;
+		margin: 0 auto;
+		max-width: 46rem;
+	}
+
+	.journal-entry {
+		display: grid;
+		gap: var(--space-s);
+		padding-block: var(--space-l);
+		border-bottom: 1px solid var(--light-beige);
+	}
+
+	.journal-entry:first-child {
+		padding-top: 0;
+	}
+
+	.journal-entry:last-child {
+		border-bottom: none;
+	}
+
+	@media (min-width: 40rem) {
+		.journal-entry:has(.journal-entry-thumb) {
+			grid-template-columns: 12rem 1fr;
+			gap: var(--space-m);
+			align-items: start;
+		}
+	}
+
+	.journal-entry-thumb img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.journal-entry h2 {
+		font-family: var(--font-base);
+		font-size: var(--step-2);
+		margin: 0 0 var(--space-2xs);
+		line-height: 1.2;
+	}
+
+	.journal-entry h2 a {
+		font-family: inherit;
+		font-size: inherit;
+		color: var(--taupe);
+		text-decoration: none;
+	}
+
+	.journal-entry h2 a:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.journal-entry-text p:last-child {
+		margin: 0;
+	}
+
+	.journal-date {
+		margin: 0 0 var(--space-3xs);
+		font-family: var(--font-condensed);
+		font-size: var(--step--1);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--taupe);
+	}
+</style>

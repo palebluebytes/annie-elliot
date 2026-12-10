@@ -18,11 +18,14 @@ importers:
         specifier: ^0.11.2
         version: 0.11.2
       '@palebluebytes/cms':
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: ^0.4.0
+        version: 0.4.0
       dotenv:
         specifier: ^17.2.2
         version: 17.2.2
+      markdown-it:
+        specifier: ^14.1.0
+        version: 14.1.0
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.11.0
@@ -449,8 +452,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.1.0
 
-  '@palebluebytes/cms@0.3.0':
-    resolution: {integrity: sha512-XKsmOhKGw0XjMn6XtwFh/OkUeKGUU5RJSQVa56pJPMqHDM+k0fphXZDVZG5S/tn151SdMVS8at0tbNNAuIYwRA==, tarball: https://npm.pkg.github.com/download/@palebluebytes/cms/0.3.0/e507145cda04b569d2a5a5a1556f9568d74c858e}
+  '@palebluebytes/cms@0.4.0':
+    resolution: {integrity: sha512-0JQUD9yLuSLMaYCGWX9YeyCp1LTZgNEpFXyGlK96SFH7IankxjbAElDwMAbWUTW52KtQcbkOJSE7NL9X9G6BHg==, tarball: https://npm.pkg.github.com/download/@palebluebytes/cms/0.4.0/9e98f99802d85a2e6da5b0a2cd1283a0d94748ac}
     engines: {node: '>=22'}
 
   '@paulirish/trace_engine@0.0.61':
@@ -2903,7 +2906,7 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/core': 1.30.1(@opentelemetry/api@1.9.0)
 
-  '@palebluebytes/cms@0.3.0': {}
+  '@palebluebytes/cms@0.4.0': {}
 
   '@paulirish/trace_engine@0.0.61':
     dependencies:

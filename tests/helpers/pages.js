@@ -19,4 +19,9 @@ export const SITE_PAGES = [
 	{ name: "events", url: "/events/" },
 	{ name: "email-success", url: "/email-success/" },
 	{ name: "email-failure", url: "/email-failure/" },
+	{ name: "journal", url: "/journal/" },
+	{
+		name: "journal-post",
+		url: "/journal/a-visit-to-the-dickens-museum/",
+	},
 ];

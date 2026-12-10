@@ -7,6 +7,10 @@
 	<span aria-hidden="true">•</span>
 	<a href="/events/">Events</a>
 	<span aria-hidden="true">•</span>
+	<template webc:nokeep webc:if="$data.journal.posts.length">
+		<a href="/journal/">Journal</a>
+		<span aria-hidden="true">•</span>
+	</template>
 	<a href="/contact/">Contact</a>
 </nav>
 
