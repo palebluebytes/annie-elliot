@@ -73,6 +73,7 @@ It is gone. Serialise the nodes any other way and nothing errors: the build is
 green, the page renders, and a crawler reads `&amp;` where an ampersand belongs.
 `tests/unit/structured-data.test.js` is the guard, including the hostile-summary
 case.
+
 ## The cover is two artefacts and nothing in the build compares them
 
 The hero on `src/index.webc` is the real cover, fed through `eleventy-img`. Two
@@ -115,6 +116,7 @@ back and they were not. The cover is the LCP element again, so a preload would
 genuinely buy something here — this is an open improvement, not a decision. If
 you add it, the two `eleventy-img` option sets have to match exactly, or the
 preload fetches a URL the markup never asks for and the page pays for both.
+
 ## Gallery geometry has one home — `src/_lib/gallery-layout.js`
 
 `PACK_WIDTH = 1160`, `ROW_GAP = 8`, `TARGET_ROW_HEIGHT = 352`,
@@ -184,6 +186,27 @@ expression receives real values, and an `@`-prefixed one receives the raw
 unevaluated string. `src/_components/event-card.webc` and
 `src/_components/postcard-panel.webc` both rely on this. If a component needs a
 default, give it one there, not in `webc:setup`.
+
+## A WebC page's `permalink` can silently stop the page being written
+
+In a `.webc` page, a `permalink` given as a string — in YAML or JS front matter,
+or from an `eleventyComputed` function whose result does not depend on the
+page's data — comes back from WebC as an object. Eleventy reads a permalink
+object without a `build` key as "do not render", so the page is never written.
+Nothing errors: the build is green and the file simply is not in `dist/`.
+
+Let a page's URL come from its **file path** instead: the Journal index is
+`src/journal/index.webc` for exactly this reason. A paginated page can compute
+its permalink from the pagination alias, as `src/journal-post.webc` does with
+`post.slug`.
+
+## `<header>` and `<footer>` in a page are the site's components
+
+WebC matches components by tag name, and `src/_components/header.webc` and
+`footer.webc` _are_ `header` and `footer`. A `<header>` anywhere in a page
+renders the whole site header in its place and drops whatever was inside it.
+The Journal post's `<h1>` vanished this way, and the build stayed green. Use a
+`<div>` with a class for a page's own heading block.
 
 ## Fixtures are two-sided
 
