@@ -38,7 +38,8 @@
 		"@11ty/eleventy-img": "^6.0.4",
 		"@11ty/eleventy-plugin-webc": "^0.11.2",
 		"@palebluebytes/cms": "^0.3.0",
-		"dotenv": "^17.2.2"
+		"dotenv": "^17.2.2",
+		"markdown-it": "^14.1.0"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.11.0",

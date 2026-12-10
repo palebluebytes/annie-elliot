@@ -23,6 +23,9 @@ importers:
       dotenv:
         specifier: ^17.2.2
         version: 17.2.2
+      markdown-it:
+        specifier: ^14.1.0
+        version: 14.1.0
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.11.0
