@@ -12,6 +12,7 @@ import journal from "../../src/_data/journal.js";
 // is tested in `@palebluebytes/cms`.
 
 const realFetch = globalThis.fetch;
+const realWarn = console.warn;
 const realGoogleKey = process.env.GOOGLE_KEY;
 const realFixtureData = process.env.FIXTURE_DATA;
 
@@ -66,6 +67,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	globalThis.fetch = realFetch;
+	console.warn = realWarn;
 	restoreEnv("GOOGLE_KEY", realGoogleKey);
 	restoreEnv("FIXTURE_DATA", realFixtureData);
 });
@@ -123,12 +125,17 @@ test("throws when no API key is set", async () => {
 	await assert.rejects(() => journal(), /GOOGLE_KEY/);
 });
 
-test("an empty listing fails the build: it is what an unshared folder looks like", async () => {
+test("an empty folder builds without the Journal, and says why in the log", async () => {
 	fakeDrive({ files: [] });
-	await assert.rejects(
-		() => journal(),
-		/1i_O4Klmb7LVJUJXVsPfpqNqgaJWoLLRm.*shared|empty/s,
-	);
+	const warnings = [];
+	console.warn = (msg) => warnings.push(msg);
+
+	const { posts } = await journal();
+
+	assert.deepEqual(posts, []);
+	assert.equal(warnings.length, 1);
+	assert.match(warnings[0], /1i_O4Klmb7LVJUJXVsPfpqNqgaJWoLLRm/);
+	assert.match(warnings[0], /no longer shared/);
 });
 
 test("a failed listing fails the build", async () => {

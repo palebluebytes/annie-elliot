@@ -60,16 +60,20 @@ async function load(fixtures) {
 
 	const docs = await fetchDocs({ folderId: FOLDER_ID, auth });
 
-	// A 200 with no files is what a folder that stopped being shared looks like,
-	// exactly as for the gallery — and a Journal that silently went blank would
-	// look like a quiet month. The folder is never meant to be empty: the
-	// Journal launches with its first post in it (.scratch/journal, Q11).
+	// An empty folder is allowed: the Journal simply does not appear (no
+	// pages, no nav link, no sitemap entries) until Annie puts a post in it.
+	// The cost, decided on 2026-12-10 against the gallery's precedent: a folder
+	// that stopped being shared ALSO answers 200 with no files, so a sharing
+	// change makes the Journal vanish rather than failing the build. The
+	// warning is the only trace of that in a deploy log, so it names both
+	// readings.
 	if (!docs.length) {
-		throw new Error(
-			`Drive Journal listing came back empty (HTTP 200). The folder ` +
+		console.warn(
+			`[journal] Drive listing came back empty (HTTP 200): folder ` +
 				`${FOLDER_ID} is either empty or no longer shared with "Anyone with ` +
-				`the link"; a 200 with no files is what a sharing change looks like.`,
+				`the link". Building without the Journal.`,
 		);
+		return [];
 	}
 
 	// Two exports per Doc (Q23): the markdown for the words, the HTML for
