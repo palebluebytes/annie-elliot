@@ -1,0 +1,21 @@
+---
+metadata:
+  title: "Page Not Found | Annie Elliot"
+  description: "This page could not be found on Annie Elliot's website."
+  robots: "noindex, follow"
+# Cloudflare Pages answers unknown URLs with /404.html, and only that file, so
+# the URL cannot come from the file path (that would be /404/index.html). A
+# plain string permalink is the WebC trap in AGENTS.md; the object form, with
+# its `build` key, is the one Eleventy reads as "render here".
+permalink:
+  build: /404.html
+eleventyExcludeFromCollections: true
+---
+
+<postcard-panel webc:nokeep panel-id="not-found" heading="Page Not Found">
+	<p class="postcard-message">
+		Sorry, there's nothing at this address. The page may have moved, or the link
+		may have a typing mistake in it.
+	</p>
+	<a href="/" class="button">Return Home</a>
+</postcard-panel>

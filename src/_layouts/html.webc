@@ -39,7 +39,7 @@
 		<meta name="author" :content="site.author.name" />
 		<meta name="generator" :content="eleventy.generator" />
 		<meta name="creator" content="Pale Blue Bytes" />
-		<meta name="robots" content="index, follow" />
+		<meta name="robots" :content="metadata.robots || 'index, follow'" />
 		<meta name="theme-color" content="#a1866f" />
 		<link rel="canonical" :href="canonical" />
 		<!-- Feed autodiscovery, on every page, only while there is a feed. -->
