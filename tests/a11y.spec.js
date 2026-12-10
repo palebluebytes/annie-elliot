@@ -10,6 +10,15 @@ test.describe("Accessibility Tests", () => {
 		{ url: "/contact/", name: "Contact" },
 		{ url: "/email-success/", name: "Email Success" },
 		{ url: "/email-failure/", name: "Email Failure" },
+		{ url: "/journal/", name: "Journal" },
+		{
+			url: "/journal/a-visit-to-the-dickens-museum/",
+			name: "Journal post",
+		},
+		{
+			url: "/journal/quotes-and-script-alert-1-script-in-a-title/",
+			name: "Journal post (hostile fixture)",
+		},
 	];
 
 	for (const pageInfo of pages) {

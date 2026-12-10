@@ -64,6 +64,31 @@ test("a YYYY-MM-DD prefix on the name overrides createdTime and leaves the title
 	assert.equal(post.slug, "tea-with-readers");
 });
 
+test("the date is also given for display, as the site writes dates", () => {
+	assert.equal(
+		one(doc("2025-11-03 T", "Hello.")).displayDate,
+		"3 November 2025",
+	);
+});
+
+test("the page title keeps as much of the site suffix as fits in 70 characters", () => {
+	assert.equal(one(doc("Tea", "a")).pageTitle, "Tea | Journal | Annie Elliot");
+	const mid = "A title that is forty-five characters long, ok";
+	assert.equal(one(doc(mid, "a")).pageTitle, `${mid} | Annie Elliot`);
+	const long = Array.from({ length: 20 }, (_, i) => `word${i}`).join(" ");
+	const t = one(doc(long, "a")).pageTitle;
+	assert.ok(t.length <= 70, t);
+	assert.match(t, /word\d+…$/);
+});
+
+test("the 70 counts the title as written in HTML, where & < > become entities", () => {
+	const t = one(
+		doc("Quotes & <script>alert(1)</script> in a title", "a"),
+	).pageTitle;
+	// 60 characters as text, but 76 as HTML: the suffix cannot fit.
+	assert.equal(t, "Quotes & <script>alert(1)</script> in a title");
+});
+
 test("an impossible date prefix fails the build rather than being guessed at", () => {
 	assert.throws(
 		() => one(doc("2025-02-30 Tea", "Hello.")),

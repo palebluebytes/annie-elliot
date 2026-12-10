@@ -20,6 +20,13 @@ export default {
 		 * A page may still override by declaring `metadata.canonical` in its own
 		 * front matter — for a page that deliberately points elsewhere.
 		 */
+		/**
+		 * The share card every page shows unless it says otherwise: the book
+		 * cover. A Journal post with an image overrides this with a rendition of
+		 * that image (src/journal-post.webc).
+		 */
+		ogImage: (data) => data.site.url + data.site.coverImage,
+
 		canonical: (data) =>
 			data.metadata?.canonical || data.site.url + data.page.url,
 

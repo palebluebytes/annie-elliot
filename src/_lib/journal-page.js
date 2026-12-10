@@ -92,6 +92,8 @@ function buildPost(doc, images) {
 		slug,
 		title,
 		date,
+		displayDate: displayDate(date),
+		pageTitle: pageTitle(title),
 		modified: doc.modifiedTime,
 		excerpt,
 		blocks,
@@ -125,6 +127,52 @@ function parseName(name, createdTime) {
 		throw new Error(`Journal: "${name}" has a date but no title after it.`);
 	}
 	return { title, date: `${y}-${mo}-${d}` };
+}
+
+const TITLE_MAX = 70;
+
+/**
+ * The <title>: as much of "<post> | Journal | Annie Elliot" as fits in 70
+ * characters (html-validate's long-title, and roughly where search results
+ * cut off). The Doc name is Annie's and can be any length, so the suffix gives
+ * way first and the name is clipped at a word only as a last resort.
+ */
+function pageTitle(title) {
+	for (const candidate of [
+		`${title} | Journal | Annie Elliot`,
+		`${title} | Annie Elliot`,
+		title,
+	]) {
+		if (htmlLength(candidate) <= TITLE_MAX) return candidate;
+	}
+	// Drop whole words from the end until it fits; a single word longer than
+	// the limit is cut mid-word as the only option left.
+	const words = title.split(/\s+/);
+	while (words.length > 1 && htmlLength(`${words.join(" ")}…`) > TITLE_MAX) {
+		words.pop();
+	}
+	let cut = words.join(" ");
+	while (htmlLength(`${cut}…`) > TITLE_MAX) cut = cut.slice(0, -1);
+	return `${cut}…`;
+}
+
+/** Length as written in the page, where WebC escapes & < > " to entities —
+ * which is what html-validate's long-title counts. */
+function htmlLength(text) {
+	return text
+		.replace(/&/g, "&amp;")
+		.replace(/[<>]/g, "&xx;")
+		.replace(/"/g, "&quot;").length;
+}
+
+/** "2019-05-14" → "14 May 2019", read as a calendar date with no time zone. */
+function displayDate(date) {
+	return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		timeZone: "UTC",
+	});
 }
 
 function slugify(text) {
