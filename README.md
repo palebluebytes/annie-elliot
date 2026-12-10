@@ -5,9 +5,10 @@ The website for _Mr & Mrs Charles Dickens: Her Story_, a novel by Annie Elliot.
 An [Eleventy](https://www.11ty.dev/) static site templated entirely in
 [WebC](https://www.11ty.dev/docs/languages/webc/), deployed to Cloudflare Pages.
 Every page ships a **0-byte JavaScript bundle** — the gallery lightbox, the
-navigation and the layout are all CSS. Two pages are built from live Google data
-at build time: the events page reads a Google Calendar, and the reviews gallery
-reads a Google Drive folder.
+navigation and the layout are all CSS. Three parts of the site are built from
+live Google data at build time: the events page reads a Google Calendar, the
+reviews gallery reads a Google Drive folder, and the Journal reads the Google
+Docs in a second Drive folder.
 
 ## Quick start
 
@@ -38,8 +39,8 @@ They fail at different moments, which is worth knowing when one bites.
 [Installing it needs a token](#installing-it-needs-a-token) — and it must reach
 the _shell_, which is why `.envrc` exports `.env` through direnv.
 
-**A build without `GOOGLE_KEY` fails immediately** — `calendar.js` and
-`gallery.js` both throw rather than render an empty page. The test suite is the
+**A build without `GOOGLE_KEY` fails immediately** — `calendar.js`,
+`gallery.js` and `journal.js` all throw rather than render an empty page. The test suite is the
 exception: it uses fixtures and needs neither the key nor a network connection.
 
 **Note for Nix users:** `flake.nix` provides a system-compatible Chromium, sets
@@ -68,6 +69,12 @@ Data flows in at build time:
 - **`src/_data/gallery.js`** — resolves the source (live Google Drive
   `files.list` for a public folder, or the checked-in fixture) and hands it to
   `_lib/gallery-page.js`, which does the rest.
+- **`src/_data/journal.js`** — resolves the source (live Google Drive: list the
+  Docs in a public folder, then export each one twice, as markdown for the words
+  and as HTML for full-size images; or the checked-in fixture) and hands it to
+  `_lib/journal-page.js`, which does the rest. **An empty folder is not an
+  error**: the build warns and the Journal's pages, nav link, feed and sitemap
+  entries are simply not written.
 - **`src/_data/site.js`** — the site's own identity: the host, the book, the
   author, the cover. One module, because it used to be nine places.
 - **`src/_data/reviews.json`** — static, edited in the repo.
@@ -92,6 +99,8 @@ decides:
 | `_lib/gallery-page.js`               | `buildGallery(photos, {mediaSrc})` — the skip, the caption, the ordering, the packing. Pure                                                             |
 | `_lib/event-display.js`              | en-GB date strings, and the future/past partition around a given instant                                                                                |
 | `_lib/event-page.js`                 | `buildEvents(events, now, {fallbackTimeZone})` — the sort, the formatting, the partition. Pure                                                          |
+| `_lib/journal-page.js`               | `buildJournal(docs)` — titles, dates, slugs, the markdown whitelist, images, excerpts. Pure                                                             |
+| `_lib/journal-feed.js`               | `atomFeed(posts, {site, imageUrl})` — the Atom feed, every escape explicit                                                                              |
 | `_lib/structuredData.js`             | `structuredDataFor` returns schema **nodes**; `jsonForScriptElement` serialises them safely                                                             |
 
 **The three `google-*` modules that used to sit in `src/_lib/` are now that
@@ -311,3 +320,5 @@ description:
   for Annie: adding, captioning and reordering gallery photos in Drive.
 - [`docs/adding-events.md`](docs/adding-events.md) — written for Annie: adding
   book events to the calendar.
+- [`docs/writing-journal-posts.md`](docs/writing-journal-posts.md) — written for
+  Annie: writing, dating, illustrating and removing Journal posts in Google Docs.
