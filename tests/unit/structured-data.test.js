@@ -258,3 +258,77 @@ test("the serialised block round-trips every page's nodes", () => {
 		);
 	}
 });
+
+const hostilePost = {
+	id: "doc-1",
+	slug: "quotes-and-script",
+	title: "Quotes & </script><script>alert(1)</script>",
+	date: "2019-01-07",
+	modified: "2019-02-01T10:00:00.000Z",
+	excerpt: "An excerpt with </script> & more",
+};
+
+test("a journal post gets Person, WebSite and one BlogPosting by the author", () => {
+	const nodes = structuredDataFor(
+		{ pageType: "journal-post" },
+		undefined,
+		site,
+		{
+			url: "https://example.test/journal/quotes-and-script/",
+			post: hostilePost,
+			image: "https://example.test/img/abc-1200.jpeg",
+		},
+	);
+	assert.deepEqual(typesOf(nodes), ["Person", "WebSite", "BlogPosting"]);
+	const posting = nodes[2];
+	assert.equal(posting.headline, hostilePost.title);
+	assert.equal(posting.description, hostilePost.excerpt);
+	assert.equal(posting.datePublished, "2019-01-07");
+	assert.equal(posting.dateModified, "2019-02-01T10:00:00.000Z");
+	assert.equal(posting.url, "https://example.test/journal/quotes-and-script/");
+	assert.equal(posting.mainEntityOfPage, posting.url);
+	assert.equal(posting.image, "https://example.test/img/abc-1200.jpeg");
+	assert.equal(posting.author.name, "Test Author");
+	assert.equal(posting.author.url, "https://example.test");
+	assert.equal(posting.isPartOf.url, "https://example.test/journal/");
+});
+
+test("the journal index gets a Blog listing every post", () => {
+	const nodes = structuredDataFor({ pageType: "journal" }, undefined, site, {
+		url: "https://example.test/journal/",
+		posts: [hostilePost, { ...hostilePost, slug: "second", title: "Second" }],
+	});
+	assert.deepEqual(typesOf(nodes), ["Person", "WebSite", "Blog"]);
+	const blog = nodes[2];
+	assert.equal(blog.url, "https://example.test/journal/");
+	assert.deepEqual(
+		blog.blogPost.map((p) => [p["@type"], p.headline, p.url, p.datePublished]),
+		[
+			[
+				"BlogPosting",
+				hostilePost.title,
+				"https://example.test/journal/quotes-and-script/",
+				"2019-01-07",
+			],
+			[
+				"BlogPosting",
+				"Second",
+				"https://example.test/journal/second/",
+				"2019-01-07",
+			],
+		],
+	);
+});
+
+test("a hostile post title cannot terminate the script element", () => {
+	const json = jsonForScriptElement(
+		structuredDataFor({ pageType: "journal-post" }, undefined, site, {
+			url: "https://example.test/journal/x/",
+			post: hostilePost,
+			image: "https://example.test/i.jpeg",
+		}),
+	);
+	assert.doesNotMatch(json, /[<>&]/);
+	const posting = JSON.parse(json).find((n) => n["@type"] === "BlogPosting");
+	assert.equal(posting.headline, hostilePost.title);
+});

@@ -46,7 +46,12 @@ export default {
 		 */
 		structuredDataJson: (data) =>
 			jsonForScriptElement(
-				structuredDataFor(data.metadata, data.calendar, data.site),
+				structuredDataFor(data.metadata, data.calendar, data.site, {
+					url: data.canonical,
+					post: data.post,
+					posts: data.journal?.posts,
+					image: data.ogImage,
+				}),
 			),
 	},
 };

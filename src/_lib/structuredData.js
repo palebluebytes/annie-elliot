@@ -17,10 +17,15 @@
  * (`_data/site.js`), which is the only module that holds it.
  *
  * It takes no `page`: which schemas a page gets is decided by the `pageType` it
- * declares, and nothing here needs its URL. The URL used to be a second,
- * disagreeing source for the same decision.
+ * declares. The URL used to be a second, disagreeing source for that decision.
+ *
+ * `journal` carries what the two Journal page types need and nothing else does:
+ * `url` (the page's canonical), and `post` plus `image` (its `ogImage`) on a
+ * post, or `posts` on the index. A Journal post's title and excerpt are
+ * Annie's Doc text, as untrusted as an event's summary, which is fine for the
+ * same reason: they only ever leave here through `jsonForScriptElement`.
  */
-export function structuredDataFor(metadata, calendar, site) {
+export function structuredDataFor(metadata, calendar, site, journal = {}) {
 	/**
 	 * The page's own declaration, or `"website"`. Four pages declare a `pageType`
 	 * in front matter; `/reviews/`, `/email-success/` and `/email-failure/`
@@ -153,7 +158,43 @@ export function structuredDataFor(metadata, calendar, site) {
 		}
 	}
 
+	// Journal: a BlogPosting on each post, a Blog listing them on the index.
+	// The author is the same Person every page carries, by name and URL.
+	if (pageType === "journal-post" && journal.post) {
+		structuredData.push({
+			"@context": "https://schema.org",
+			...blogPosting(journal.post, site),
+			description: journal.post.excerpt,
+			dateModified: journal.post.modified,
+			mainEntityOfPage: journal.url,
+			...(journal.image && { image: journal.image }),
+			author: { "@type": "Person", name: site.author.name, url: site.url },
+			isPartOf: { "@type": "Blog", url: site.url + "/journal/" },
+		});
+	}
+
+	if (pageType === "journal" && Array.isArray(journal.posts)) {
+		structuredData.push({
+			"@context": "https://schema.org",
+			"@type": "Blog",
+			name: `Journal | ${site.name}`,
+			url: journal.url,
+			author: { "@type": "Person", name: site.author.name, url: site.url },
+			blogPost: journal.posts.map((post) => blogPosting(post, site)),
+		});
+	}
+
 	return structuredData;
+}
+
+/** The fields a BlogPosting has wherever it appears, on its page or listed. */
+function blogPosting(post, site) {
+	return {
+		"@type": "BlogPosting",
+		headline: post.title,
+		url: `${site.url}/journal/${post.slug}/`,
+		datePublished: post.date,
+	};
 }
 
 /**
